@@ -1,0 +1,33 @@
+<!doctype html><html lang="bn"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1565c0"><title>আমার হিসাব</title>
+<style>
+body{margin:0;font-family:Arial;background:#f4f6f8;color:#222}header{background:#1565c0;color:white;padding:18px;font-size:24px;font-weight:bold}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.card{background:white;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001}.card b{display:block;color:#666;font-size:13px}.card strong{font-size:21px}.balance{grid-column:1/3}.blue{color:#1565c0}.green{color:#16823b}.red{color:#c62828}
+.form{background:white;margin:0 12px 12px;padding:14px;border-radius:14px}.form h3{margin:0 0 8px}input,select,button{width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}button{background:#1565c0;color:white;border:0;font-weight:bold}.danger{background:#c62828}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.list{padding:0 12px 30px}.item{background:white;border-radius:12px;padding:12px;margin-bottom:8px}.top{display:flex;justify-content:space-between;font-weight:bold}.small{font-size:13px;color:#777;margin:5px 0}.item button{width:auto;padding:7px 12px;font-size:13px}
+</style></head><body>
+<header>💰 আমার হিসাব</header>
+<div class="summary"><div class="card"><b>মোট আয়</b><strong class="green" id="inc">৳ 0</strong></div>
+<div class="card"><b>মোট ব্যয়</b><strong class="red" id="exp">৳ 0</strong></div>
+<div class="card balance"><b>বর্তমান ব্যালেন্স</b><strong class="blue" id="bal">৳ 0</strong></div></div>
+<div class="form"><h3 id="title">নতুন হিসাব</h3>
+<div class="row"><input id="date" type="date"><select id="type"><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div>
+<input id="cat" placeholder="ক্যাটাগরি / কী বাবদ"><input id="amt" type="number" inputmode="decimal" placeholder="টাকার পরিমাণ"><input id="note" placeholder="নোট (ঐচ্ছিক)">
+<div class="row"><button onclick="save()">💾 Save</button><button class="danger" onclick="cancel()">Cancel</button></div></div>
+<div class="list" id="list"></div>
+<script>
+let data=JSON.parse(localStorage.getItem("hisab_data")||"[]"),editId=null;
+const $=x=>document.getElementById(x);
+function today(){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+$("date").value=today();
+function money(n){return "৳ "+n.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function save(){let r={id:editId||Date.now(),date:$("date").value,type:$("type").value,cat:$("cat").value.trim(),amt:Number($("amt").value),note:$("note").value.trim()};
+if(!r.date||!r.cat||r.amt<=0){alert("তারিখ, ক্যাটাগরি ও সঠিক পরিমাণ দিন");return}
+if(editId)data=data.map(x=>x.id===editId?r:x);else data.push(r);localStorage.setItem("hisab_data",JSON.stringify(data));cancel();render()}
+function cancel(){editId=null;$("date").value=today();$("type").value="income";$("cat").value="";$("amt").value="";$("note").value="";$("title").textContent="নতুন হিসাব"}
+function edit(id){let r=data.find(x=>x.id===id);editId=id;$("date").value=r.date;$("type").value=r.type;$("cat").value=r.cat;$("amt").value=r.amt;$("note").value=r.note;$("title").textContent="হিসাব পরিবর্তন করুন";scrollTo(0,0)}
+function del(id){if(confirm("এই হিসাব মুছে ফেলবেন?")){data=data.filter(x=>x.id!==id);localStorage.setItem("hisab_data",JSON.stringify(data));render()}}
+function render(){let i=0,e=0;data.forEach(r=>r.type==="income"?i+=r.amt:e+=r.amt);$("inc").textContent=money(i);$("exp").textContent=money(e);$("bal").textContent=money(i-e);
+$("list").innerHTML=data.slice().sort((a,b)=>b.id-a.id).map(r=>`<div class="item"><div class="top"><span>${r.cat}</span><span class="${r.type==="income"?"green":"red"}">${r.type==="income"?"+":"-"} ${money(r.amt)}</span></div><div class="small">${r.date} • ${r.type==="income"?"আয়":"ব্যয়"} ${r.note?"• "+r.note:""}</div><button onclick="edit(${r.id})">✏️ Edit</button> <button class="danger" onclick="del(${r.id})">🗑️ Delete</button></div>`).join("")||"<p style='text-align:center;color:#777'>কোনো হিসাব নেই</p>"}
+render();
+</script></body></html>
