@@ -1,11 +1,21 @@
-<!doctype html><html lang="bn"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1565c0"><title>আমার হিসাব</title>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1565c0">
+<meta name="description" content="ব্যক্তিগত আয়-ব্যয়ের হিসাব রাখুন">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>আমার হিসাব</title>
 <style>
 body{margin:0;font-family:Arial;background:#f4f6f8;color:#222}header{background:#1565c0;color:white;padding:18px;font-size:24px;font-weight:bold}
 .summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.card{background:white;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001}.card b{display:block;color:#666;font-size:13px}.card strong{font-size:21px}.balance{grid-column:1/3}.blue{color:#1565c0}.green{color:#16823b}.red{color:#c62828}
-.form{background:white;margin:0 12px 12px;padding:14px;border-radius:14px}.form h3{margin:0 0 8px}input,select,button{width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}button{background:#1565c0;color:white;border:0;font-weight:bold}.danger{background:#c62828}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.list{padding:0 12px 30px}.item{background:white;border-radius:12px;padding:12px;margin-bottom:8px}.top{display:flex;justify-content:space-between;font-weight:bold}.small{font-size:13px;color:#777;margin:5px 0}.item button{width:auto;padding:7px 12px;font-size:13px}
-</style></head><body>
+.form{background:white;margin:0 12px 12px;padding:14px;border-radius:14px}.form h3{margin:0 0 8px}input,select,button{width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-size:16px;box-sizing:border-box}button{background:#1565c0;color:white;border:0;font-weight:bold}.danger{background:#c62828}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.list{padding:0 12px 30px}.item{background:white;border-radius:12px;padding:12px;margin-bottom:8px}.top{display:flex;justify-content:space-between;font-weight:bold;gap:8px}.small{font-size:13px;color:#777;margin:5px 0}.item button{width:auto;padding:7px 12px;font-size:13px}
+</style>
+</head>
+<body>
 <header>💰 আমার হিসাব</header>
 <div class="summary"><div class="card"><b>মোট আয়</b><strong class="green" id="inc">৳ 0</strong></div>
 <div class="card"><b>মোট ব্যয়</b><strong class="red" id="exp">৳ 0</strong></div>
@@ -30,4 +40,11 @@ function del(id){if(confirm("এই হিসাব মুছে ফেলবে
 function render(){let i=0,e=0;data.forEach(r=>r.type==="income"?i+=r.amt:e+=r.amt);$("inc").textContent=money(i);$("exp").textContent=money(e);$("bal").textContent=money(i-e);
 $("list").innerHTML=data.slice().sort((a,b)=>b.id-a.id).map(r=>`<div class="item"><div class="top"><span>${r.cat}</span><span class="${r.type==="income"?"green":"red"}">${r.type==="income"?"+":"-"} ${money(r.amt)}</span></div><div class="small">${r.date} • ${r.type==="income"?"আয়":"ব্যয়"} ${r.note?"• "+r.note:""}</div><button onclick="edit(${r.id})">✏️ Edit</button> <button class="danger" onclick="del(${r.id})">🗑️ Delete</button></div>`).join("")||"<p style='text-align:center;color:#777'>কোনো হিসাব নেই</p>"}
 render();
-</script></body></html>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(err => console.log("SW registration failed:", err));
+  });
+}
+</script>
+</body>
+</html>
